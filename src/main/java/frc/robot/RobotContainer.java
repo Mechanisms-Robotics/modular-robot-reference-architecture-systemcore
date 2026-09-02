@@ -4,31 +4,31 @@
 
 package frc.robot;
 
-import static edu.wpi.first.units.Units.MetersPerSecond;
+import static org.wpilib.units.Units.MetersPerSecond;
 
 import java.util.HashMap;
 import java.util.function.Supplier;
 
 import frc.robot.CONSTANTS.DriveConstants;
 import frc.robot.CONSTANTS.VisionConstants;
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Transform2d;
-import edu.wpi.first.math.geometry.Transform3d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.wpilibj.GenericHID.RumbleType;
-import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.CommandScheduler;
-import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.InstantCommand;
-import edu.wpi.first.wpilibj2.command.RunCommand;
-import edu.wpi.first.wpilibj2.command.button.CommandPS4Controller;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Transform2d;
+import org.wpilib.math.geometry.Transform3d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.driverstation.GenericHID.RumbleType;
+import org.wpilib.smartdashboard.SendableChooser;
+import org.wpilib.smartdashboard.SmartDashboard;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.CommandScheduler;
+import org.wpilib.command2.Commands;
+import org.wpilib.command2.InstantCommand;
+import org.wpilib.command2.RunCommand;
+import org.wpilib.command2.button.CommandNiDsPS4Controller;
+import org.wpilib.command2.button.Trigger;
 import frc.robot.subsystems.drivetrain.Drivetrain;
 import frc.robot.subsystems.drivetrain.DrivetrainController;
 import frc.robot.subsystems.drivetrain.GyroIO;
@@ -48,7 +48,7 @@ public class RobotContainer {
     
     public final SendableChooser<String> autoChooser = new SendableChooser<>();
 
-    private final CommandPS4Controller controller = new CommandPS4Controller(
+    private final CommandNiDsPS4Controller controller = new CommandNiDsPS4Controller(
         CONSTANTS.CONTROLLER_PORT
     );
     
@@ -123,7 +123,7 @@ public class RobotContainer {
 
                     rotation = Math.copySign(rotation * rotation, rotation);
 
-                    ChassisSpeeds speeds = new ChassisSpeeds(
+                    ChassisVelocities speeds = new ChassisVelocities(
                         driveSpeeds.getX() *
                             CONSTANTS.DriveConstants.SPEED_AT_12_VOLTS.in(
                                 MetersPerSecond
@@ -140,8 +140,8 @@ public class RobotContainer {
                     );
 
                     // convert to robot-oriented coordinates and pass to swerve subsystem
-                    ChassisSpeeds robotOriented =
-                        this.drivetrainController.fieldToRobotChassisSpeeds(
+                    ChassisVelocities robotOriented =
+                        this.drivetrainController.fieldToRobotChassisVelocities(
                             speeds
                         );
                     this.drivetrain.setDesiredState(robotOriented);

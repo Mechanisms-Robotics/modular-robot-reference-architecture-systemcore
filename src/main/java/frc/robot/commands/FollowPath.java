@@ -4,17 +4,18 @@ import java.util.Optional;
 
 import choreo.trajectory.SwerveSample;
 import choreo.trajectory.Trajectory;
-import edu.wpi.first.math.controller.HolonomicDriveController;
-import edu.wpi.first.math.controller.PIDController;
-import edu.wpi.first.math.controller.ProfiledPIDController;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.math.trajectory.TrapezoidProfile;
-import edu.wpi.first.math.trajectory.TrapezoidProfile.Constraints;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.Timer;
-import edu.wpi.first.wpilibj.DriverStation.Alliance;
-import edu.wpi.first.wpilibj2.command.Command;
+import org.wpilib.math.controller.HolonomicDriveController;
+import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.controller.ProfiledPIDController;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.trajectory.TrapezoidProfile;
+import org.wpilib.math.trajectory.TrapezoidProfile.Constraints;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.DriverStation;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.system.Timer;
+import org.wpilib.command2.Command;
 import frc.robot.CONSTANTS;
 import frc.robot.CONSTANTS.FieldConstants;
 import frc.robot.subsystems.drivetrain.Drivetrain;
@@ -79,8 +80,8 @@ public class FollowPath extends Command {
     // disable vision updates while following a path
     this.drivetrain.poseEstimator.setVisionEnabled(false);
 
-    this.isRedAlliance = DriverStation.getAlliance().isPresent() &&
-        DriverStation.getAlliance().get() == Alliance.Red;
+    this.isRedAlliance = MatchState.getAlliance().isPresent() &&
+        MatchState.getAlliance().get() == Alliance.RED;
 
     if (this.resetPose) {
       // rotate the initial pose if we're on the red alliance
@@ -134,13 +135,13 @@ public class FollowPath extends Command {
 
     // See https://docs.wpilib.org/en/stable/docs/software/advanced-controls/trajectories/holonomic.html
 
-    ChassisSpeeds sampleSpeeds = sample.getChassisSpeeds();
+    ChassisVelocities sampleSpeeds = sample.getChassisSpeeds();
 
     double desiredLinearVelocity = Math.sqrt(
         sampleSpeeds.vxMetersPerSecond * sampleSpeeds.vxMetersPerSecond +
         sampleSpeeds.vyMetersPerSecond * sampleSpeeds.vyMetersPerSecond);
 
-    ChassisSpeeds commandedSpeeds =
+    ChassisVelocities commandedSpeeds =
         this.holonomicController.calculate(
             this.drivetrain.getPose(),
             sample.getPose(),
@@ -153,7 +154,7 @@ public class FollowPath extends Command {
 
   @Override
   public void end(boolean interrupted) {
-    this.drivetrain.setDesiredState(new ChassisSpeeds()); // TODO: There may be cases where we don't want the robot to stop!
+    this.drivetrain.setDesiredState(new ChassisVelocities()); // TODO: There may be cases where we don't want the robot to stop!
     this.timer.stop();
   }
 

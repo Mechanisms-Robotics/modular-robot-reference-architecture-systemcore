@@ -3,14 +3,14 @@ package frc.robot.subsystems.drivetrain;
 import com.ctre.phoenix6.configs.CANcoderConfiguration;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.controller.PIDController;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.system.plant.DCMotor;
-import edu.wpi.first.math.system.plant.LinearSystemId;
-import edu.wpi.first.math.util.Units;
-import edu.wpi.first.wpilibj.Timer;
-import edu.wpi.first.wpilibj.simulation.DCMotorSim;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.system.DCMotor;
+import org.wpilib.math.system.LinearSystem;
+import org.wpilib.math.util.Units;
+import org.wpilib.system.Timer;
+import org.wpilib.simulation.DCMotorSim;
 import frc.robot.CONSTANTS;
 
 /**
@@ -58,6 +58,7 @@ public class ModuleIOSim implements ModuleIO {
         > constants
     ) {
         // Create drive and turn sim models
+        // TODO: LinearSystemId is deprecated, should find an equivalent under Models
         driveSim = new DCMotorSim(
             LinearSystemId.createDCMotorSystem(
                 DRIVE_GEARBOX,
