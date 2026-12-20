@@ -46,7 +46,7 @@ public class SwerveModule {
 
     public void setModuleState(SwerveModuleVelocity state) {
         // get the current position and optimize the state
-        state.optimize(inputs.turnPosition);
+        state = state.optimize(inputs.turnPosition);
 
         // calculate a speed scale factor (cosine compensation)
         double scaleFactor = state.angle.minus(inputs.turnPosition).getCos();
@@ -65,7 +65,7 @@ public class SwerveModule {
     /** Runs the module with the specified output while controlling to zero degrees. */
     public void runCharacterization(double output) {
         io.setDriveOpenLoop(output);
-        io.setTurnPosition(Rotation2d.kZero);
+        io.setTurnPosition(Rotation2d.ZERO);
     }
 
     public double[] getOdometryTimestamps() {

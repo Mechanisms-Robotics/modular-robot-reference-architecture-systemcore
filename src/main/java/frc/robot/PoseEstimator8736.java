@@ -23,7 +23,7 @@ public class PoseEstimator8736 {
 
     private final SwerveDrivePoseEstimator simulatedPoseEstimator; // only use in simulation
 
-    private Rotation2d rawGyroRotation = Rotation2d.kZero;
+    private Rotation2d rawGyroRotation = Rotation2d.ZERO;
     private SwerveModulePosition[] lastModulePositions = // For delta tracking
         new SwerveModulePosition[] {
             new SwerveModulePosition(),
@@ -79,8 +79,8 @@ public class PoseEstimator8736 {
         SwerveModulePosition[] moduleDeltas = new SwerveModulePosition[4];
         for (int moduleIndex = 0; moduleIndex < 4; moduleIndex++) {
             moduleDeltas[moduleIndex] = new SwerveModulePosition(
-                modulePositions[moduleIndex].distanceMeters -
-                    lastModulePositions[moduleIndex].distanceMeters,
+                modulePositions[moduleIndex].distance -
+                    lastModulePositions[moduleIndex].distance,
                 modulePositions[moduleIndex].angle
             );
             lastModulePositions[moduleIndex] = modulePositions[moduleIndex];

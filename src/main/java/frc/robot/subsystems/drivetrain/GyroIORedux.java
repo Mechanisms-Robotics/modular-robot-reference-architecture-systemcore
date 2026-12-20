@@ -1,7 +1,7 @@
 package frc.robot.subsystems.drivetrain;
 
-import com.reduxrobotics.sensors.canandgyro.Canandgyro;
-import com.reduxrobotics.sensors.canandgyro.CanandgyroSettings;
+import com.reduxrobotics.canandgyro.Canandgyro;
+import com.reduxrobotics.canandgyro.CanandgyroSettings;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.util.Units;
 import frc.robot.CONSTANTS;

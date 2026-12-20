@@ -20,8 +20,9 @@ import org.wpilib.math.geometry.Transform3d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.driverstation.GenericHID.RumbleType;
-import org.wpilib.smartdashboard.SendableChooser;
-import org.wpilib.smartdashboard.SmartDashboard;
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.tunable.Selectable;
+import org.wpilib.tunable.Tunables;
 import org.wpilib.command2.Command;
 import org.wpilib.command2.CommandScheduler;
 import org.wpilib.command2.Commands;
@@ -46,7 +47,7 @@ public class RobotContainer {
     private final Vision vision;
     private final DrivetrainController drivetrainController;
     
-    public final SendableChooser<String> autoChooser = new SendableChooser<>();
+    public final Selectable<String> autoChooser = new Selectable<>();
 
     private final CommandNiDsPS4Controller controller = new CommandNiDsPS4Controller(
         CONSTANTS.CONTROLLER_PORT
@@ -68,7 +69,7 @@ public class RobotContainer {
                 this.drivetrain.poseEstimator,
                 new PoseCameraIOSim(
                     "Photon_Camera_Sim1", 
-                    Transform3d.kZero, 
+                    Transform3d.ZERO, 
                     drivetrain.poseEstimator
                 ));
         } else {
@@ -91,7 +92,7 @@ public class RobotContainer {
         this.drivetrainController = new DrivetrainController(this.drivetrain);
 
         configureBindings();
-        SmartDashboard.putData("CommandScheduler", CommandScheduler.getInstance());
+        Telemetry.log("CommandScheduler", CommandScheduler.getInstance());
     }
 
     private void configureBindings() {
@@ -156,13 +157,15 @@ public class RobotContainer {
         autos.put("None", () -> Commands.none());
         
 
+        autoChooser.addDefault("None", "None");
+
         for (String name : autos.keySet()) {
-            autoChooser.addOption(name, name);
+            if (!name.equals("None")) {
+                autoChooser.add(name, name);
+            }
         }
 
-        autoChooser.setDefaultOption("None", "None");
-        
-        SmartDashboard.putData("Auto Chooser", autoChooser);
+        Tunables.publish("Auto Chooser", autoChooser);
     }
 
     public Command getAutonomousCommand(String name) {
@@ -179,8 +182,8 @@ public class RobotContainer {
         );
         Rotation2d direction = new Rotation2d(Math.atan2(y, x));
         linearMag = linearMag * linearMag;
-        return new Pose2d(Translation2d.kZero, direction)
-            .transformBy(new Transform2d(linearMag, 0.0, Rotation2d.kZero))
+        return new Pose2d(Translation2d.ZERO, direction)
+            .transformBy(new Transform2d(linearMag, 0.0, Rotation2d.ZERO))
             .getTranslation();
     }
 }

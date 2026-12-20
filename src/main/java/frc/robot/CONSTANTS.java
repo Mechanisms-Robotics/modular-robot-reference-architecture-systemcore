@@ -42,8 +42,8 @@ import com.revrobotics.spark.ClosedLoopSlot;
 import com.revrobotics.spark.config.SparkMaxConfig;
 import com.ctre.phoenix6.swerve.SwerveModuleConstantsFactory;
 
-import org.wpilib.vision.apriltag.AprilTagFieldLayout;
-import org.wpilib.vision.apriltag.AprilTagFields;
+import org.wpilib.fields.Field;
+import org.wpilib.fields.Fields;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Pose3d;
 import org.wpilib.math.geometry.Rotation2d;
@@ -65,12 +65,12 @@ public class CONSTANTS {
 
     // MARK: Field
     public static class FieldConstants {
-        public static final AprilTagFieldLayout APRILTAG_FIELD_LAYOUT =
-            AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltWelded);
+        public static final Field APRILTAG_FIELD_LAYOUT =
+            Field.loadField(Fields.FRC_2026_REBUILT_WELDED);
 
         public static double WIDTH = APRILTAG_FIELD_LAYOUT.getFieldWidth();
         public static double LENGTH = APRILTAG_FIELD_LAYOUT.getFieldLength();
-        public static Pose2d CENTER = new Pose2d(LENGTH/2.0, WIDTH/2.0, Rotation2d.kZero);
+        public static Pose2d CENTER = new Pose2d(LENGTH/2.0, WIDTH/2.0, Rotation2d.ZERO);
     }
 
     // MARK: Vision
@@ -231,7 +231,7 @@ public class CONSTANTS {
         private static final Voltage DRIVE_FRICTION_VOLTAGE = Volts.of(0.2);
 
         public static final SwerveDrivetrainConstants DRIVETRAIN_CONSTANTS =
-            new SwerveDrivetrainConstants().withCANBusName(CAN_BUS.getName());
+            new SwerveDrivetrainConstants().withNetwork(CAN_BUS);
 
         private static final SwerveModuleConstantsFactory<
             TalonFXConfiguration,
@@ -379,9 +379,7 @@ public class CONSTANTS {
             BACK_RIGHT_ENCODER_INVERTED
         );
 
-        public static final double ODOMETRY_FREQUENCY = new CANBus(
-                DriveConstants.DRIVETRAIN_CONSTANTS.CANBusName
-            ).isNetworkFD()
+        public static final double ODOMETRY_FREQUENCY = DriveConstants.DRIVETRAIN_CONSTANTS.Network.isNetworkFD()
             ? 250.0
             : 100.0;
 

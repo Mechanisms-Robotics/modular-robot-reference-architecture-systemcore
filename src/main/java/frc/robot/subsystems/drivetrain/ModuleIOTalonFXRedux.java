@@ -21,8 +21,8 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import com.reduxrobotics.frames.Frame;
 import com.reduxrobotics.frames.FrameData;
-import com.reduxrobotics.sensors.canandmag.Canandmag;
-import com.reduxrobotics.sensors.canandmag.CanandmagSettings;
+import com.reduxrobotics.canandmag.Canandmag;
+import com.reduxrobotics.canandmag.CanandmagSettings;
 import org.wpilib.math.filter.Debouncer;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.util.Units;
@@ -93,15 +93,15 @@ public class ModuleIOTalonFXRedux implements ModuleIO {
     // Connection debouncers
     private final Debouncer driveConnectedDebounce = new Debouncer(
         Timeouts.STD_DEBOUNCE_TIME,
-        Debouncer.DebounceType.kFalling
+        Debouncer.DebounceType.FALLING
     );
     private final Debouncer turnConnectedDebounce = new Debouncer(
         Timeouts.STD_DEBOUNCE_TIME,
-        Debouncer.DebounceType.kFalling
+        Debouncer.DebounceType.FALLING
     );
     private final Debouncer turnEncoderConnectedDebounce = new Debouncer(
         Timeouts.STD_DEBOUNCE_TIME,
-        Debouncer.DebounceType.kFalling
+        Debouncer.DebounceType.FALLING
     );
 
     public ModuleIOTalonFXRedux(
@@ -114,11 +114,11 @@ public class ModuleIOTalonFXRedux implements ModuleIO {
         this.constants = constants;
         this.driveTalon = new TalonFX(
             constants.DriveMotorId,
-            DriveConstants.DRIVETRAIN_CONSTANTS.CANBusName
+            DriveConstants.DRIVETRAIN_CONSTANTS.Network
         );
         this.turnTalon = new TalonFX(
             constants.SteerMotorId,
-            DriveConstants.DRIVETRAIN_CONSTANTS.CANBusName
+            DriveConstants.DRIVETRAIN_CONSTANTS.Network
         );
         this.cancoder = new Canandmag(constants.EncoderId);
 

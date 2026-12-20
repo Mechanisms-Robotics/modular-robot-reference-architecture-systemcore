@@ -33,7 +33,7 @@ public class Drivetrain extends SubsystemBase {
     
     // Made this public so the PoseCamera could access it. This could be restructured if needed  -Luke
     public PoseEstimator8736 poseEstimator;
-    //private final StructArrayPublisher<SwerveModuleState> publisher;
+    //private final StructArrayPublisher<SwerveModuleVelocity> publisher;
 
     private final SwerveModule frontLeftModule;
     private final SwerveModule frontRightModule;
@@ -105,8 +105,8 @@ public class Drivetrain extends SubsystemBase {
 
         this.poseEstimator = new PoseEstimator8736(
             this.kinematics,
-            Rotation2d.kZero,
-            Pose2d.kZero
+            Rotation2d.ZERO,
+            Pose2d.ZERO
         );
 
         this.desiredChassisVelocities = new ChassisVelocities(0.0, 0.0, 0.0);
@@ -192,16 +192,13 @@ public class Drivetrain extends SubsystemBase {
 
             // send the new desired states down to the modules
 
-            ChassisVelocities discreteSpeeds = ChassisVelocities.discretize(
-                this.desiredChassisVelocities,
-                CONSTANTS.ROBOT_LOOP_PERIOD
-            );
+            ChassisVelocities discreteSpeeds = this.desiredChassisVelocities.discretize(CONSTANTS.ROBOT_LOOP_PERIOD);
 
-            SwerveModuleState[] moduleStates = kinematics.toSwerveModuleStates(
+            SwerveModuleVelocity[] moduleStates = kinematics.toSwerveModuleVelocities(
                 this.desiredChassisVelocities
             );
             
-            SwerveDriveKinematics.desaturateWheelSpeeds(
+            moduleStates = SwerveDriveKinematics.desaturateWheelVelocities(
                 moduleStates,
                 CONSTANTS.DriveConstants.SPEED_AT_12_VOLTS
             );
@@ -209,10 +206,10 @@ public class Drivetrain extends SubsystemBase {
             Logger.recordOutput("SwerveStates/Setpoints", moduleStates);
             Logger.recordOutput("SwerveChassisVelocities/Setpoints", discreteSpeeds);
 
-            SwerveModuleState frontLeftState = moduleStates[0];
-            SwerveModuleState frontRightState = moduleStates[1];
-            SwerveModuleState backLeftState = moduleStates[2];
-            SwerveModuleState backRightState = moduleStates[3];
+            SwerveModuleVelocity frontLeftState = moduleStates[0];
+            SwerveModuleVelocity frontRightState = moduleStates[1];
+            SwerveModuleVelocity backLeftState = moduleStates[2];
+            SwerveModuleVelocity backRightState = moduleStates[3];
 
             this.frontLeftModule.setModuleState(frontLeftState);
             this.frontRightModule.setModuleState(frontRightState);
@@ -226,7 +223,7 @@ public class Drivetrain extends SubsystemBase {
             getPose().getTranslation(),
             MatchState.getAlliance().isPresent()
                 && MatchState.getAlliance().get().equals(Alliance.RED) ?
-                    Rotation2d.k180deg : Rotation2d.kZero
+                    Rotation2d.k180deg : Rotation2d.ZERO
         ));
     }
 

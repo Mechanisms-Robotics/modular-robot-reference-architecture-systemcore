@@ -10,7 +10,7 @@ import java.util.Queue;
 
 public class GyroIOCTRE implements GyroIO {
 
-    private final Pigeon2 gyro = new Pigeon2(CONSTANTS.GYRO_CAN_ID);
+    private final Pigeon2 gyro = new Pigeon2(CONSTANTS.GYRO_CAN_ID, DriveConstants.DRIVETRAIN_CONSTANTS.Network);
 
     private final Queue<Double> yawTimestampQueue;
     private final Queue<Double> yawPositionQueue;

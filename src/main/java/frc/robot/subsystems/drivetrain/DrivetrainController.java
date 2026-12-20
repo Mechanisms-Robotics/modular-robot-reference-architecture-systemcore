@@ -17,8 +17,7 @@ public class DrivetrainController {
     public ChassisVelocities fieldToRobotChassisVelocities(
         ChassisVelocities fieldOriented
     ) {
-        return ChassisVelocities.fromFieldRelativeSpeeds(
-            fieldOriented,
+        return fieldOriented.toRobotRelative(
             MatchState.getAlliance().isPresent() &&
             MatchState.getAlliance().get() == Alliance.RED
                 ? drivetrain.getPose().getRotation().rotateBy(Rotation2d.k180deg) : drivetrain.getPose().getRotation()

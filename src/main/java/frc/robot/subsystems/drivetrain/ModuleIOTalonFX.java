@@ -89,15 +89,15 @@ public class ModuleIOTalonFX implements ModuleIO {
     // Connection debouncers
     private final Debouncer driveConnectedDebounce = new Debouncer(
         Timeouts.STD_DEBOUNCE_TIME,
-        Debouncer.DebounceType.kFalling
+        Debouncer.DebounceType.FALLING
     );
     private final Debouncer turnConnectedDebounce = new Debouncer(
         Timeouts.STD_DEBOUNCE_TIME,
-        Debouncer.DebounceType.kFalling
+        Debouncer.DebounceType.FALLING
     );
     private final Debouncer turnEncoderConnectedDebounce = new Debouncer(
         Timeouts.STD_DEBOUNCE_TIME,
-        Debouncer.DebounceType.kFalling
+        Debouncer.DebounceType.FALLING
     );
 
     public ModuleIOTalonFX(
@@ -110,15 +110,15 @@ public class ModuleIOTalonFX implements ModuleIO {
         this.constants = constants;
         this.driveTalon = new TalonFX(
             constants.DriveMotorId,
-            DriveConstants.DRIVETRAIN_CONSTANTS.CANBusName
+            DriveConstants.DRIVETRAIN_CONSTANTS.Network
         );
         this.turnTalon = new TalonFX(
             constants.SteerMotorId,
-            DriveConstants.DRIVETRAIN_CONSTANTS.CANBusName
+            DriveConstants.DRIVETRAIN_CONSTANTS.Network
         );
         this.cancoder = new CANcoder(
             constants.EncoderId,
-            DriveConstants.DRIVETRAIN_CONSTANTS.CANBusName
+            DriveConstants.DRIVETRAIN_CONSTANTS.Network
         );
 
         // Configure drive motor
