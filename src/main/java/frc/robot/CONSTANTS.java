@@ -13,13 +13,13 @@
 
 package frc.robot;
 
-import static edu.wpi.first.units.Units.Amps;
-import static edu.wpi.first.units.Units.Inches;
-import static edu.wpi.first.units.Units.KilogramSquareMeters;
-import static edu.wpi.first.units.Units.Meters;
-import static edu.wpi.first.units.Units.MetersPerSecond;
-import static edu.wpi.first.units.Units.Rotations;
-import static edu.wpi.first.units.Units.Volts;
+import static org.wpilib.units.Units.Amps;
+import static org.wpilib.units.Units.Inches;
+import static org.wpilib.units.Units.KilogramSquareMeters;
+import static org.wpilib.units.Units.Meters;
+import static org.wpilib.units.Units.MetersPerSecond;
+import static org.wpilib.units.Units.Rotations;
+import static org.wpilib.units.Units.Volts;
 
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.CANcoderConfiguration;
@@ -42,21 +42,21 @@ import com.revrobotics.spark.ClosedLoopSlot;
 import com.revrobotics.spark.config.SparkMaxConfig;
 import com.ctre.phoenix6.swerve.SwerveModuleConstantsFactory;
 
-import edu.wpi.first.apriltag.AprilTagFieldLayout;
-import edu.wpi.first.apriltag.AprilTagFields;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.math.geometry.Transform3d;
-import edu.wpi.first.math.util.Units;
-import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.Current;
-import edu.wpi.first.units.measure.Distance;
-import edu.wpi.first.units.measure.LinearVelocity;
-import edu.wpi.first.units.measure.MomentOfInertia;
-import edu.wpi.first.units.measure.Voltage;
-import edu.wpi.first.wpilibj.RobotBase;
+import org.wpilib.fields.Field;
+import org.wpilib.fields.Fields;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Rotation3d;
+import org.wpilib.math.geometry.Transform3d;
+import org.wpilib.math.util.Units;
+import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.Current;
+import org.wpilib.units.measure.Distance;
+import org.wpilib.units.measure.LinearVelocity;
+import org.wpilib.units.measure.MomentOfInertia;
+import org.wpilib.units.measure.Voltage;
+import org.wpilib.framework.RobotBase;
 
 public class CONSTANTS {
 
@@ -65,12 +65,12 @@ public class CONSTANTS {
 
     // MARK: Field
     public static class FieldConstants {
-        public static final AprilTagFieldLayout APRILTAG_FIELD_LAYOUT =
-            AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltWelded);
+        public static final Field APRILTAG_FIELD_LAYOUT =
+            Field.loadField(Fields.FRC_2026_REBUILT_WELDED);
 
         public static double WIDTH = APRILTAG_FIELD_LAYOUT.getFieldWidth();
         public static double LENGTH = APRILTAG_FIELD_LAYOUT.getFieldLength();
-        public static Pose2d CENTER = new Pose2d(LENGTH/2.0, WIDTH/2.0, Rotation2d.kZero);
+        public static Pose2d CENTER = new Pose2d(LENGTH/2.0, WIDTH/2.0, Rotation2d.ZERO);
     }
 
     // MARK: Vision
@@ -231,7 +231,7 @@ public class CONSTANTS {
         private static final Voltage DRIVE_FRICTION_VOLTAGE = Volts.of(0.2);
 
         public static final SwerveDrivetrainConstants DRIVETRAIN_CONSTANTS =
-            new SwerveDrivetrainConstants().withCANBusName(CAN_BUS.getName());
+            new SwerveDrivetrainConstants().withNetwork(CAN_BUS);
 
         private static final SwerveModuleConstantsFactory<
             TalonFXConfiguration,
@@ -379,9 +379,7 @@ public class CONSTANTS {
             BACK_RIGHT_ENCODER_INVERTED
         );
 
-        public static final double ODOMETRY_FREQUENCY = new CANBus(
-                DriveConstants.DRIVETRAIN_CONSTANTS.CANBusName
-            ).isNetworkFD()
+        public static final double ODOMETRY_FREQUENCY = DriveConstants.DRIVETRAIN_CONSTANTS.Network.isNetworkFD()
             ? 250.0
             : 100.0;
 

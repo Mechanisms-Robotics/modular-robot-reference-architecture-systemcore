@@ -1,15 +1,17 @@
 package frc.robot.subsystems.drivetrain;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
-import edu.wpi.first.math.kinematics.SwerveModulePosition;
-import edu.wpi.first.math.kinematics.SwerveModuleState;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.DriverStation.Alliance;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.ChassisAccelerations;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.kinematics.SwerveDriveKinematics;
+import org.wpilib.math.kinematics.SwerveModulePosition;
+import org.wpilib.math.kinematics.SwerveModuleVelocity;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.DriverStation;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.command2.SubsystemBase;
 
 import frc.robot.CONSTANTS;
 import frc.robot.CONSTANTS.DriveConstants;
@@ -27,11 +29,11 @@ public class Drivetrain extends SubsystemBase {
     // Positive rotation is counterclockwise
 
     SwerveDriveKinematics kinematics;
-    ChassisSpeeds desiredChassisSpeeds;
+    ChassisVelocities desiredChassisVelocities;
     
     // Made this public so the PoseCamera could access it. This could be restructured if needed  -Luke
     public PoseEstimator8736 poseEstimator;
-    //private final StructArrayPublisher<SwerveModuleState> publisher;
+    //private final StructArrayPublisher<SwerveModuleVelocity> publisher;
 
     private final SwerveModule frontLeftModule;
     private final SwerveModule frontRightModule;
@@ -103,38 +105,38 @@ public class Drivetrain extends SubsystemBase {
 
         this.poseEstimator = new PoseEstimator8736(
             this.kinematics,
-            Rotation2d.kZero,
-            Pose2d.kZero
+            Rotation2d.ZERO,
+            Pose2d.ZERO
         );
 
-        this.desiredChassisSpeeds = new ChassisSpeeds(0.0, 0.0, 0.0);
+        this.desiredChassisVelocities = new ChassisVelocities(0.0, 0.0, 0.0);
     }
 
-    public void setDesiredState(ChassisSpeeds desiredChassisSpeeds) {
+    public void setDesiredState(ChassisVelocities desiredChassisVelocities) {
         this.driveClosedLoop = true;
-        this.desiredChassisSpeeds = desiredChassisSpeeds;
+        this.desiredChassisVelocities = desiredChassisVelocities;
     }
 
-    public ChassisSpeeds getDesiredState() {
-        return this.desiredChassisSpeeds;
+    public ChassisVelocities getDesiredState() {
+        return this.desiredChassisVelocities;
     }
 
     public SwerveDriveKinematics getKinematics() {
         return this.kinematics;
     }
 
-    public SwerveModuleState[] getStates() {
-        return new SwerveModuleState[] {
-            this.frontLeftModule.getModuleState(),
-            this.frontRightModule.getModuleState(),
-            this.backLeftModule.getModuleState(),
-            this.backRightModule.getModuleState(),
+    public SwerveModuleVelocity[] getStates() {
+        return new SwerveModuleVelocity[] {
+            this.frontLeftModule.getModuleVelocity(),
+            this.frontRightModule.getModuleVelocity(),
+            this.backLeftModule.getModuleVelocity(),
+            this.backRightModule.getModuleVelocity(),
         };
     }
 
     @AutoLogOutput(key = "Drivetrain/Velocity")
-    public ChassisSpeeds getVelocity() {
-        return this.kinematics.toChassisSpeeds(this.getStates());
+    public ChassisVelocities getVelocity() {
+        return this.kinematics.toChassisVelocities(this.getStates());
     }
 
     public SwerveModulePosition[] getModulePositions() {
@@ -190,27 +192,24 @@ public class Drivetrain extends SubsystemBase {
 
             // send the new desired states down to the modules
 
-            ChassisSpeeds discreteSpeeds = ChassisSpeeds.discretize(
-                this.desiredChassisSpeeds,
-                CONSTANTS.ROBOT_LOOP_PERIOD
-            );
+            ChassisVelocities discreteSpeeds = this.desiredChassisVelocities.discretize(CONSTANTS.ROBOT_LOOP_PERIOD);
 
-            SwerveModuleState[] moduleStates = kinematics.toSwerveModuleStates(
-                this.desiredChassisSpeeds
+            SwerveModuleVelocity[] moduleStates = kinematics.toSwerveModuleVelocities(
+                this.desiredChassisVelocities
             );
             
-            SwerveDriveKinematics.desaturateWheelSpeeds(
+            moduleStates = SwerveDriveKinematics.desaturateWheelVelocities(
                 moduleStates,
                 CONSTANTS.DriveConstants.SPEED_AT_12_VOLTS
             );
 
             Logger.recordOutput("SwerveStates/Setpoints", moduleStates);
-            Logger.recordOutput("SwerveChassisSpeeds/Setpoints", discreteSpeeds);
+            Logger.recordOutput("SwerveChassisVelocities/Setpoints", discreteSpeeds);
 
-            SwerveModuleState frontLeftState = moduleStates[0];
-            SwerveModuleState frontRightState = moduleStates[1];
-            SwerveModuleState backLeftState = moduleStates[2];
-            SwerveModuleState backRightState = moduleStates[3];
+            SwerveModuleVelocity frontLeftState = moduleStates[0];
+            SwerveModuleVelocity frontRightState = moduleStates[1];
+            SwerveModuleVelocity backLeftState = moduleStates[2];
+            SwerveModuleVelocity backRightState = moduleStates[3];
 
             this.frontLeftModule.setModuleState(frontLeftState);
             this.frontRightModule.setModuleState(frontRightState);
@@ -222,9 +221,9 @@ public class Drivetrain extends SubsystemBase {
     public void resetHeading() {
         resetPose(new Pose2d(
             getPose().getTranslation(),
-            DriverStation.getAlliance().isPresent()
-                && DriverStation.getAlliance().get().equals(Alliance.Red) ?
-                    Rotation2d.k180deg : Rotation2d.kZero
+            MatchState.getAlliance().isPresent()
+                && MatchState.getAlliance().get().equals(Alliance.RED) ?
+                    Rotation2d.k180deg : Rotation2d.ZERO
         ));
     }
 

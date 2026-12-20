@@ -1,9 +1,10 @@
 package frc.robot.subsystems.drivetrain;
 
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.DriverStation.Alliance;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.DriverStation;
+import org.wpilib.driverstation.MatchState;
 
 public class DrivetrainController {
 
@@ -13,13 +14,12 @@ public class DrivetrainController {
         this.drivetrain = drivetrain;
     }
 
-    public ChassisSpeeds fieldToRobotChassisSpeeds(
-        ChassisSpeeds fieldOriented
+    public ChassisVelocities fieldToRobotChassisVelocities(
+        ChassisVelocities fieldOriented
     ) {
-        return ChassisSpeeds.fromFieldRelativeSpeeds(
-            fieldOriented,
-            DriverStation.getAlliance().isPresent() &&
-            DriverStation.getAlliance().get() == Alliance.Red
+        return fieldOriented.toRobotRelative(
+            MatchState.getAlliance().isPresent() &&
+            MatchState.getAlliance().get() == Alliance.RED
                 ? drivetrain.getPose().getRotation().rotateBy(Rotation2d.k180deg) : drivetrain.getPose().getRotation()
         );
     }

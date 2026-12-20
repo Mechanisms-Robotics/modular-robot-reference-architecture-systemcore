@@ -10,8 +10,8 @@ package frc.robot.subsystems.drivetrain;
 import com.ctre.phoenix6.BaseStatusSignal;
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.StatusSignal;
-import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.wpilibj.RobotController;
+import org.wpilib.units.measure.Angle;
+import org.wpilib.system.RobotController;
 import frc.robot.CONSTANTS.DriveConstants;
 import java.util.ArrayList;
 import java.util.List;
@@ -38,9 +38,7 @@ public class PhoenixOdometryThread extends Thread {
     private final List<Queue<Double>> genericQueues = new ArrayList<>();
     private final List<Queue<Double>> timestampQueues = new ArrayList<>();
 
-    private static boolean isCANFD = new CANBus(
-        DriveConstants.DRIVETRAIN_CONSTANTS.CANBusName
-    ).isNetworkFD();
+    private static boolean isCANFD = DriveConstants.DRIVETRAIN_CONSTANTS.Network.isNetworkFD();
     private static PhoenixOdometryThread instance = null;
 
     public static PhoenixOdometryThread getInstance() {
@@ -148,7 +146,7 @@ public class PhoenixOdometryThread extends Thread {
                 // Sample timestamp is current FPGA time minus average CAN latency
                 //     Default timestamps from Phoenix are NOT compatible with
                 //     FPGA timestamps, this solution is imperfect but close
-                double timestamp = RobotController.getFPGATime() / 1e6;
+                double timestamp = RobotController.getTime() / 1e9;
                 double totalLatency = 0.0;
                 for (BaseStatusSignal signal : this.phoenixSignals) {
                     totalLatency += signal.getTimestamp().getLatency();

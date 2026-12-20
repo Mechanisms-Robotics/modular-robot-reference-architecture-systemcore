@@ -2,15 +2,15 @@ package frc.robot;
 
 import org.littletonrobotics.junction.AutoLogOutput;
 
-import edu.wpi.first.math.Matrix;
-import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Twist2d;
-import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
-import edu.wpi.first.math.kinematics.SwerveModulePosition;
-import edu.wpi.first.math.numbers.N1;
-import edu.wpi.first.math.numbers.N3;
+import org.wpilib.math.linalg.Matrix;
+import org.wpilib.math.estimator.SwerveDrivePoseEstimator;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Twist2d;
+import org.wpilib.math.kinematics.SwerveDriveKinematics;
+import org.wpilib.math.kinematics.SwerveModulePosition;
+import org.wpilib.math.numbers.N1;
+import org.wpilib.math.numbers.N3;
 
 /**
  * Utility class for managing swerve drive pose estimation. Encapsulates the SwerveDrivePoseEstimator
@@ -23,7 +23,7 @@ public class PoseEstimator8736 {
 
     private final SwerveDrivePoseEstimator simulatedPoseEstimator; // only use in simulation
 
-    private Rotation2d rawGyroRotation = Rotation2d.kZero;
+    private Rotation2d rawGyroRotation = Rotation2d.ZERO;
     private SwerveModulePosition[] lastModulePositions = // For delta tracking
         new SwerveModulePosition[] {
             new SwerveModulePosition(),
@@ -79,8 +79,8 @@ public class PoseEstimator8736 {
         SwerveModulePosition[] moduleDeltas = new SwerveModulePosition[4];
         for (int moduleIndex = 0; moduleIndex < 4; moduleIndex++) {
             moduleDeltas[moduleIndex] = new SwerveModulePosition(
-                modulePositions[moduleIndex].distanceMeters -
-                    lastModulePositions[moduleIndex].distanceMeters,
+                modulePositions[moduleIndex].distance -
+                    lastModulePositions[moduleIndex].distance,
                 modulePositions[moduleIndex].angle
             );
             lastModulePositions[moduleIndex] = modulePositions[moduleIndex];

@@ -13,17 +13,17 @@ import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 
 import com.ctre.phoenix6.SignalLogger;
 
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.CommandScheduler;
-import edu.wpi.first.wpilibj2.command.Commands;
+import org.wpilib.driverstation.DriverStation;
+import org.wpilib.tunable.Selectable;
+import org.wpilib.tunable.Tunables;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.CommandScheduler;
+import org.wpilib.command2.Commands;
 
 public class Robot extends LoggedRobot {
   private Command autonomousCommand;
   private final RobotContainer robotContainer;
-  private final SendableChooser<Boolean> resetPoseChooser = new SendableChooser<>();
+  private final Selectable<Boolean> resetPoseChooser = new Selectable<>();
 
   public Robot() {
     SignalLogger.enableAutoLogging(false);
@@ -54,26 +54,22 @@ public class Robot extends LoggedRobot {
 
     this.robotContainer = new RobotContainer();
 
-    resetPoseChooser.setDefaultOption("None", false);
-    resetPoseChooser.addOption("All", true);
-    SmartDashboard.putData("Reset Pose", resetPoseChooser);
+    resetPoseChooser.addDefault("None", false);
+    resetPoseChooser.add("All", true);
+    Tunables.publish("Reset Pose", resetPoseChooser);
     this.autonomousCommand = Commands.none();
-    DriverStation.silenceJoystickConnectionWarning(true);
-    // Sets the selected command to None even if elastic already set the auto when the robot turns on
-    // Prevents the robot from running an auto that was not intentionally selected after the robot turned on
-    SmartDashboard.putString("Auto Chooser/selected", "None");
+    // DriverStation.silenceJoystickConnectionWarning() was removed in WPILib 2027.
+    // TODO(2027): The 2026 code forced "Auto Chooser/selected" to "None" here so a stale dashboard
+    // selection couldn't run an auto after the robot turned on. SmartDashboard is gone in 2027;
+    // check whether Selectable picks up a stale dashboard selection, and if so, reset it here.
   }
 
   @Override
   public void robotPeriodic() {
     CommandScheduler.getInstance().run();
-    if (resetPoseChooser.getSelected()) {
+    if (Boolean.TRUE.equals(resetPoseChooser.getSelected())) {
       robotContainer.drivetrain.resetPose(robotContainer.drivetrain.getPose());
     }
-  }
-
-  @Override
-  public void robotInit() {
   }
   
   @Override
@@ -96,7 +92,7 @@ public class Robot extends LoggedRobot {
   @Override
   public void autonomousInit() {
     if (this.autonomousCommand != null) {
-      this.autonomousCommand.schedule();
+      CommandScheduler.getInstance().schedule(this.autonomousCommand);
     }
   }
 
@@ -120,13 +116,13 @@ public class Robot extends LoggedRobot {
   public void teleopExit() {}
 
   @Override
-  public void testInit() {
+  public void utilityInit() {
     CommandScheduler.getInstance().cancelAll();
   }
 
   @Override
-  public void testPeriodic() {}
+  public void utilityPeriodic() {}
 
   @Override
-  public void testExit() {}
+  public void utilityExit() {}
 }

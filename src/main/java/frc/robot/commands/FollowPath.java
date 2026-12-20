@@ -4,17 +4,17 @@ import java.util.Optional;
 
 import choreo.trajectory.SwerveSample;
 import choreo.trajectory.Trajectory;
-import edu.wpi.first.math.controller.HolonomicDriveController;
-import edu.wpi.first.math.controller.PIDController;
-import edu.wpi.first.math.controller.ProfiledPIDController;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.math.trajectory.TrapezoidProfile;
-import edu.wpi.first.math.trajectory.TrapezoidProfile.Constraints;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.Timer;
-import edu.wpi.first.wpilibj.DriverStation.Alliance;
-import edu.wpi.first.wpilibj2.command.Command;
+import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.controller.ProfiledPIDController;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.trajectory.TrapezoidProfile;
+import org.wpilib.math.trajectory.TrapezoidProfile.Constraints;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.DriverStation;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.system.Timer;
+import org.wpilib.command2.Command;
 import frc.robot.CONSTANTS;
 import frc.robot.CONSTANTS.FieldConstants;
 import frc.robot.subsystems.drivetrain.Drivetrain;
@@ -29,8 +29,11 @@ public class FollowPath extends Command {
   private final boolean isMirrored;
 
   private final Timer timer = new Timer();
-  private final HolonomicDriveController holonomicController;
-  
+  // HolonomicDriveController was removed in WPILib 2027; these are the same three controllers it wrapped.
+  private final PIDController xController;
+  private final PIDController yController;
+  private final ProfiledPIDController thetaController;
+
   public FollowPath(
       Trajectory<SwerveSample> trajectory,
       Drivetrain drivetrain,
@@ -45,15 +48,12 @@ public class FollowPath extends Command {
     Constraints thetaProfile = new TrapezoidProfile.Constraints(
         CONSTANTS.DriveConstants.ANGLE_MAX_ACCELERATION, CONSTANTS.DriveConstants.ANGLE_MAX_ACCELERATION);
 
-    ProfiledPIDController thetaController =
+    thetaController =
         new ProfiledPIDController(CONSTANTS.PATH_FOLLOWER_P_THETA, 0, 0, thetaProfile);
     thetaController.enableContinuousInput(-Math.PI, Math.PI);
 
-    holonomicController = new HolonomicDriveController(
-        new PIDController(CONSTANTS.PATH_FOLLOWER_P_X, 0, 0),
-        new PIDController(CONSTANTS.PATH_FOLLOWER_P_Y, 0, 0),
-        thetaController
-    );
+    xController = new PIDController(CONSTANTS.PATH_FOLLOWER_P_X, 0, 0);
+    yController = new PIDController(CONSTANTS.PATH_FOLLOWER_P_Y, 0, 0);
 
     super.addRequirements(drivetrain);
   }
@@ -79,8 +79,8 @@ public class FollowPath extends Command {
     // disable vision updates while following a path
     this.drivetrain.poseEstimator.setVisionEnabled(false);
 
-    this.isRedAlliance = DriverStation.getAlliance().isPresent() &&
-        DriverStation.getAlliance().get() == Alliance.Red;
+    this.isRedAlliance = MatchState.getAlliance().isPresent() &&
+        MatchState.getAlliance().get() == Alliance.RED;
 
     if (this.resetPose) {
       // rotate the initial pose if we're on the red alliance
@@ -134,26 +134,36 @@ public class FollowPath extends Command {
 
     // See https://docs.wpilib.org/en/stable/docs/software/advanced-controls/trajectories/holonomic.html
 
-    ChassisSpeeds sampleSpeeds = sample.getChassisSpeeds();
+    ChassisVelocities sampleSpeeds = sample.getChassisSpeeds();
 
     double desiredLinearVelocity = Math.sqrt(
-        sampleSpeeds.vxMetersPerSecond * sampleSpeeds.vxMetersPerSecond +
-        sampleSpeeds.vyMetersPerSecond * sampleSpeeds.vyMetersPerSecond);
+        sampleSpeeds.vx * sampleSpeeds.vx +
+        sampleSpeeds.vy * sampleSpeeds.vy);
 
-    ChassisSpeeds commandedSpeeds =
-        this.holonomicController.calculate(
-            this.drivetrain.getPose(),
-            sample.getPose(),
-            desiredLinearVelocity,
-            sample.getPose().getRotation()
-        );
+    // Same math as the 2026 HolonomicDriveController.calculate(currentPose, trajectoryPose,
+    // desiredLinearVelocity, desiredHeading): feedforward along the trajectory pose's rotation,
+    // plus P feedback on x/y, plus the profiled heading controller, converted to robot-relative.
+    Pose2d currentPose = this.drivetrain.getPose();
+    Pose2d targetPose = sample.getPose();
+
+    double xFF = desiredLinearVelocity * targetPose.getRotation().getCos();
+    double yFF = desiredLinearVelocity * targetPose.getRotation().getSin();
+    double thetaFF = this.thetaController.calculate(
+        currentPose.getRotation().getRadians(), targetPose.getRotation().getRadians());
+
+    double xFeedback = this.xController.calculate(currentPose.getX(), targetPose.getX());
+    double yFeedback = this.yController.calculate(currentPose.getY(), targetPose.getY());
+
+    ChassisVelocities commandedSpeeds =
+        new ChassisVelocities(xFF + xFeedback, yFF + yFeedback, thetaFF)
+            .toRobotRelative(currentPose.getRotation());
 
     this.drivetrain.setDesiredState(commandedSpeeds);  
   }
 
   @Override
   public void end(boolean interrupted) {
-    this.drivetrain.setDesiredState(new ChassisSpeeds()); // TODO: There may be cases where we don't want the robot to stop!
+    this.drivetrain.setDesiredState(new ChassisVelocities()); // TODO: There may be cases where we don't want the robot to stop!
     this.timer.stop();
   }
 

@@ -20,13 +20,13 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.SensorDirectionValue;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
-import edu.wpi.first.math.filter.Debouncer;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.util.Units;
-import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.AngularVelocity;
-import edu.wpi.first.units.measure.Current;
-import edu.wpi.first.units.measure.Voltage;
+import org.wpilib.math.filter.Debouncer;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.util.Units;
+import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.AngularVelocity;
+import org.wpilib.units.measure.Current;
+import org.wpilib.units.measure.Voltage;
 import frc.robot.CONSTANTS.DriveConstants;
 import frc.robot.CONSTANTS.Timeouts;
 import java.util.Queue;
@@ -89,15 +89,15 @@ public class ModuleIOTalonFX implements ModuleIO {
     // Connection debouncers
     private final Debouncer driveConnectedDebounce = new Debouncer(
         Timeouts.STD_DEBOUNCE_TIME,
-        Debouncer.DebounceType.kFalling
+        Debouncer.DebounceType.FALLING
     );
     private final Debouncer turnConnectedDebounce = new Debouncer(
         Timeouts.STD_DEBOUNCE_TIME,
-        Debouncer.DebounceType.kFalling
+        Debouncer.DebounceType.FALLING
     );
     private final Debouncer turnEncoderConnectedDebounce = new Debouncer(
         Timeouts.STD_DEBOUNCE_TIME,
-        Debouncer.DebounceType.kFalling
+        Debouncer.DebounceType.FALLING
     );
 
     public ModuleIOTalonFX(
@@ -110,15 +110,15 @@ public class ModuleIOTalonFX implements ModuleIO {
         this.constants = constants;
         this.driveTalon = new TalonFX(
             constants.DriveMotorId,
-            DriveConstants.DRIVETRAIN_CONSTANTS.CANBusName
+            DriveConstants.DRIVETRAIN_CONSTANTS.Network
         );
         this.turnTalon = new TalonFX(
             constants.SteerMotorId,
-            DriveConstants.DRIVETRAIN_CONSTANTS.CANBusName
+            DriveConstants.DRIVETRAIN_CONSTANTS.Network
         );
         this.cancoder = new CANcoder(
             constants.EncoderId,
-            DriveConstants.DRIVETRAIN_CONSTANTS.CANBusName
+            DriveConstants.DRIVETRAIN_CONSTANTS.Network
         );
 
         // Configure drive motor

@@ -1,12 +1,12 @@
 package frc.robot.subsystems.drivetrain;
 
-import static edu.wpi.first.units.Units.Meters;
+import static org.wpilib.units.Units.Meters;
 import static frc.robot.CONSTANTS.DriveConstants;
 
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.kinematics.SwerveModulePosition;
-import edu.wpi.first.math.kinematics.SwerveModuleState;
-import edu.wpi.first.math.util.Units;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.SwerveModulePosition;
+import org.wpilib.math.kinematics.SwerveModuleVelocity;
+import org.wpilib.math.util.Units;
 
 import org.littletonrobotics.junction.Logger;
 
@@ -37,23 +37,23 @@ public class SwerveModule {
         );
     }
 
-    public SwerveModuleState getModuleState() {
-        return new SwerveModuleState(
+    public SwerveModuleVelocity getModuleVelocity() {
+        return new SwerveModuleVelocity(
             inputs.driveVelocityRadPerSec * DriveConstants.WHEEL_RADIUS.in(Meters),
             inputs.turnPosition
         );
     }
 
-    public void setModuleState(SwerveModuleState state) {
+    public void setModuleState(SwerveModuleVelocity state) {
         // get the current position and optimize the state
-        state.optimize(inputs.turnPosition);
+        state = state.optimize(inputs.turnPosition);
 
         // calculate a speed scale factor (cosine compensation)
         double scaleFactor = state.angle.minus(inputs.turnPosition).getCos();
 
         // set the drive velocity (convert m/s to rad/s)
         double driveVelocityRadPerSec =
-            (state.speedMetersPerSecond * scaleFactor) / DriveConstants.WHEEL_RADIUS.in(Meters);
+            (state.velocity * scaleFactor) / DriveConstants.WHEEL_RADIUS.in(Meters);
         Logger.recordOutput("Module " + this.moduleName + "/Desired Drive Radians Per Second", driveVelocityRadPerSec);
         this.io.setDriveVelocity(driveVelocityRadPerSec);
 
@@ -65,7 +65,7 @@ public class SwerveModule {
     /** Runs the module with the specified output while controlling to zero degrees. */
     public void runCharacterization(double output) {
         io.setDriveOpenLoop(output);
-        io.setTurnPosition(Rotation2d.kZero);
+        io.setTurnPosition(Rotation2d.ZERO);
     }
 
     public double[] getOdometryTimestamps() {
